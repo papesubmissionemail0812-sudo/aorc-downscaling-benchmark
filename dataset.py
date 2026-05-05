@@ -99,6 +99,7 @@ class AORCDataset(Dataset):
         mode: str = "residual",
         augment: bool = False,
         max_samples: int | None = None,
+        target_scale: int | None = None,
     ) -> None:
         if not _TORCH_AVAILABLE:
             raise ImportError(
@@ -110,10 +111,11 @@ class AORCDataset(Dataset):
         assert scale in (2, 4, 8, 16, 32), \
             f"scale must be one of [2, 4, 8, 16, 32]; got {scale}"
 
-        self.scale     = scale
-        self.mode      = mode
-        self.augment   = augment
-        self.variables = variables
+        self.scale        = scale
+        self.target_scale = target_scale
+        self.mode         = mode
+        self.augment      = augment
+        self.variables    = variables
         processed_dir  = Path(processed_dir)
 
         with open(processed_dir / "stats.json") as f:
@@ -191,7 +193,23 @@ class AORCDataset(Dataset):
         model_input = np.stack([yh_n, x_up], axis=0)               # (2, 512, 512)
 
         # 9. Build target
-        if self.mode == "residual":
+        if self.target_scale is not None:
+            # Cascade mode: target is the intermediate at target_scale, not full HR.
+            # E.g. scale=32, target_scale=4 → learn to go from 32x LR to 4x LR.
+            sigma_t    = 0.5 * self.target_scale
+            y_blur_t   = gaussian_filter(y, sigma=sigma_t)
+            x_coarse_t = y_blur_t[::self.target_scale, ::self.target_scale]
+            y_hat_t    = zoom(x_coarse_t, self.target_scale, order=3)[:ps, :ps]
+            if var == "precip":
+                y_hat_t = np.clip(y_hat_t, 0.0, None)
+            y_hat_t_n  = self._norm(y_hat_t, var)
+            if self.mode == "residual":
+                target = (y_hat_t_n - yh_n)[None]
+            elif self.mode == "full":
+                target = y_hat_t_n[None]
+            else:
+                target = np.stack([y_hat_t_n, y_hat_t_n - yh_n], axis=0)
+        elif self.mode == "residual":
             target = res_n[None]                                    # (1, 512, 512)
         elif self.mode == "full":
             target = y_n[None]                                      # (1, 512, 512)
