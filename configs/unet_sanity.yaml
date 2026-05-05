@@ -1,0 +1,36 @@
+model:
+  name: unet
+  in_channels: 2
+  out_channels: 1
+  features: [64, 128, 256, 512]
+  mode: residual
+
+training:
+  variable: temp
+  scale: 8
+  batch_size: 8
+  num_epochs: 10
+  lr: 1.0e-4
+  warmup_epochs: 1
+  val_every_n_epochs: 2
+  save_every_n_epochs: 5
+  mixed_precision: true
+
+losses:
+  mse: 1.0
+
+data:
+  processed_dir: processed/
+  num_workers: 8
+  augment: true
+  max_train_samples: 2000
+
+logging:
+  wandb: false
+  entity: anonymous  # replace with your W&B entity
+  project: aorc_downscaling
+  run_name: unet_temperature_8x_sanity
+
+checkpoints:
+  dir: checkpoints/
+  keep_best_n: 3

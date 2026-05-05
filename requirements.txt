@@ -1,0 +1,25 @@
+# Core ML
+torch>=2.0.0
+torchvision>=0.15.0
+pytorch-msssim>=1.0.0
+
+# Data
+zarr==2.18.7
+numcodecs>=0.12.0
+xarray>=2024.0.0
+numpy>=1.24.0
+scipy>=1.10.0
+
+# Image processing
+scikit-image>=0.21.0
+pillow>=10.0.0
+basicsr>=1.4.2
+
+# Experiment tracking (optional)
+wandb>=0.15.0
+
+# Utilities
+pyyaml>=6.0
+tqdm>=4.65.0
+tabulate>=0.9.0
+matplotlib>=3.7.0

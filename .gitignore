@@ -1,0 +1,67 @@
+# Model checkpoints
+*.pt
+*.ckpt
+*.pth
+checkpoints/
+
+# Raw and processed data
+*.zarr
+*.nc
+*.h5
+*.hdf5
+processed/
+data/
+
+# Weights & Biases
+wandb/
+
+# Large result PDFs (keep figures but not bulk PDFs)
+results/**/*.pdf
+eval_results/**/*.pdf
+
+# Environment / secrets
+.env
+*.env
+secrets.json
+*_token*
+*_key*
+hf_prep/
+hf_sample/
+hf_full_upload/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+dist/
+build/
+.eggs/
+*.so
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# Backup files
+*.bak
+*.bak2
+
+# Logs
+logs/
+*.log
+*.out
+*.err
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# SLURM job output (if stored in repo root)
+slurm-*.out
